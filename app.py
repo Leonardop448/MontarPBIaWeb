@@ -2,23 +2,12 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import os
-import base64
 import streamlit as st_base
 
 # ---------------------------------------------------------
 # INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
 def inyectar_metadatos_y_analytics():
-    # Convertir preview.png a Data URI (Base64) para evitar fallos de URL
-    image_data_uri = ""
-    if os.path.exists("preview.png"):
-        with open("preview.png", "rb") as img_file:
-            b64_string = base64.b64encode(img_file.read()).decode('utf-8')
-            image_data_uri = f"data:image/png;base64,{b64_string}"
-    else:
-        # Fallback a URL alternativa si no existe el archivo local
-        image_data_uri = "https://raw.githubusercontent.com/Leonardop448/MontarPBIaWeb/main/preview.png"
-
     tags_code = f"""
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
@@ -33,8 +22,11 @@ def inyectar_metadatos_y_analytics():
     <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
     <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
     <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
-    <meta property="og:image" content="https://tu-dominio.com/app/static/preview.png" />
-    <meta property="og:url" content="https://iningeniero.com/" />
+    <meta property="og:image" content="https://uningeniero.com/app/static/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:url" content="https://uningeniero.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     """
@@ -59,7 +51,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# Elimina cualquier llamada previa a `components.html(gtag_code)`
+
 
 # Estilos personalizados para emular tarjetas limpias y profesionales
 st.markdown("""
