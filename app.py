@@ -1,0 +1,203 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+# ---------------------------------------------------------
+# CONFIGURACIÓN DE PÁGINA Y ESTILOS CSS
+# ---------------------------------------------------------
+st.set_page_config(
+    page_title="Consulta de Aspirantes - Procuraduría",
+    page_icon="⚖️",
+    layout="wide"
+)
+
+# Estilos personalizados para emular tarjetas limpias y profesionales
+st.markdown("""
+    <style>
+    /* Ocultar menú nativo y pie de página de Streamlit */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    
+    /* Formato para las tarjetas de Estado */
+    .card-admitido {
+        background-color: #28A745;
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    .card-no-admitido {
+        background-color: #DC3545;
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    .box-causales {
+        background-color: #F8F9FA;
+        border: 1px solid #DEE2E6;
+        border-radius: 8px;
+        padding: 20px;
+        min-height: 120px;
+    }
+    </style>
+""", unsafe_allow_html=True)
+
+# ---------------------------------------------------------
+# CARGA DE DATOS
+# ---------------------------------------------------------
+@st.cache_data
+def cargar_datos():
+    # Se especifica el separador de punto y coma (;) y la codificación utf-8 / latin1
+    df = pd.read_csv(
+        "resultado_procuraduria_perfecto.csv", 
+        sep=';', 
+        dtype={'N_Registro_aspirante': str},
+        encoding='utf-8-sig' # o 'latin1' si los acentos se ven raros
+    )
+    df['N_Registro_aspirante'] = df['N_Registro_aspirante'].astype(str).str.strip()
+    return df
+
+try:
+    df = cargar_datos()
+except FileNotFoundError:
+    st.error("No se encontró el archivo 'resultado_procuraduria_perfecto.csv'. Verifica que esté en la misma carpeta que app.py.")
+    st.stop()
+
+# ---------------------------------------------------------
+# PESTAÑAS DEL DASHBOARD
+# ---------------------------------------------------------
+tab1, tab2, tab3 = st.tabs(["🔍 Consulta de Aspirantes", "📊 Informes por Convocatoria", "🌐 Informe Global"])
+
+# =========================================================
+# PESTAÑA 1: BUSCADOR DE ASPIRANTES
+# =========================================================
+with tab1:
+    st.markdown("## Buscador")
+    
+    col_input, _ = st.columns([1, 2])
+    with col_input:
+        codigo_input = st.text_input(
+            "Código del Aspirante", 
+            placeholder="Digite el número de registro..."
+        ).strip()
+
+    col_estado, col_causales = st.columns([1, 2])
+
+    if codigo_input:
+        # Filtrar exacto por el código ingresado
+        resultado = df[df['N_Registro_aspirante'] == codigo_input]
+        
+        if not resultado.empty:
+            estado_raw = str(resultado.iloc[0]['Estado']).strip()
+            causal_raw = str(resultado.iloc[0]['Causal_de_inadmision']) if 'Causal_de_inadmision' in resultado.columns else ""
+            
+            # Bloque de Estado
+            with col_estado:
+                st.markdown("### Estado en el concurso")
+                if estado_raw.lower() == "admitido":
+                    st.markdown('<div class="card-admitido">Admitido</div>', unsafe_allow_html=True)
+                else:
+                    st.markdown('<div class="card-no-admitido">No admitido</div>', unsafe_allow_html=True)
+
+            # Bloque de Causales
+            with col_causales:
+                st.markdown("### Causales")
+                if estado_raw.lower() == "admitido":
+                    st.info("Aspirante Admitido")
+                else:
+                    # Limpieza y formateo de causales (Salto de línea, viñetas e inicial mayúscula)
+                    if pd.isna(causal_raw) or causal_raw.strip() == "" or causal_raw.lower() == "nan":
+                        st.write("Sin causal especificada")
+                    else:
+                        # Reemplazar guiones por saltos y limpiar espacios
+                        items = [c.strip() for c in causal_raw.replace(" - ", "\n").replace("- ", "\n").split("\n") if c.strip()]
+                        
+                        markdown_text = ""
+                        for item in items:
+                            # Forzar inicial en mayúscula de cada ítem
+                            item_fmt = item[0].upper() + item[1:] if len(item) > 0 else item
+                            markdown_text += f"• {item_fmt}\n\n"
+                        
+                        st.markdown(markdown_text)
+        else:
+            with col_estado:
+                st.markdown("### Estado en el concurso")
+                st.warning("No encontrado")
+            with col_causales:
+                st.markdown("### Causales")
+                st.write("El número de registro no existe en la base de datos.")
+
+# =========================================================
+# PESTAÑA 2: INFORMES POR CONVOCATORIA
+# =========================================================
+with tab2:
+    st.markdown("## Informe por Convocatorias")
+    
+    convocatorias = sorted(df['Convocatoria'].dropna().unique())
+    conv_sel = st.selectbox("Seleccione la Convocatoria", convocatorias)
+    
+    df_conv = df[df['Convocatoria'] == conv_sel]
+    
+    total_inscritos = len(df_conv)
+    total_admitidos = len(df_conv[df_conv['Estado'].str.lower() == 'admitido'])
+    total_inadmitidos = len(df_conv[df_conv['Estado'].str.lower() != 'admitido'])
+    
+    pct_admitidos = (total_admitidos / total_inscritos * 100) if total_inscritos > 0 else 0
+    pct_inadmitidos = (total_inadmitidos / total_inscritos * 100) if total_inscritos > 0 else 0
+
+    m1, m2, m3, m4, m5 = st.columns(5)
+    m1.metric("Total Inscritos", f"{total_inscritos:,}".replace(",", "."))
+    m2.metric("Total Admitidos", f"{total_admitidos:,}".replace(",", "."))
+    m3.metric("No Admitidos", f"{total_inadmitidos:,}".replace(",", "."))
+    m4.metric("% Admitidos", f"{pct_admitidos:.2f}%")
+    m5.metric("% No Admitidos", f"{pct_inadmitidos:.2f}%")
+
+# =========================================================
+# PESTAÑA 3: INFORME GLOBAL Y TOP 10 CAUSALES
+# =========================================================
+with tab3:
+    st.markdown("## Informe Global")
+    
+    g_total = len(df)
+    g_admitidos = len(df[df['Estado'].str.lower() == 'admitido'])
+    g_inadmitidos = len(df[df['Estado'].str.lower() != 'admitido'])
+    
+    g_pct_adm = (g_admitidos / g_total * 100) if g_total > 0 else 0
+    g_pct_inadm = (g_inadmitidos / g_total * 100) if g_total > 0 else 0
+
+    g1, g2, g3, g4, g5 = st.columns(5)
+    g1.metric("Total Inscritos Global", f"{g_total:,}".replace(",", "."))
+    g2.metric("Total Admitidos", f"{g_admitidos:,}".replace(",", "."))
+    g3.metric("Total No Admitidos", f"{g_inadmitidos:,}".replace(",", "."))
+    g4.metric("% Admitidos", f"{g_pct_adm:.2f}%")
+    g5.metric("% No Admitidos", f"{g_pct_inadm:.2f}%")
+    
+    st.markdown("---")
+    st.markdown("### Top 10 Causales de Inadmisión Global")
+    
+    # Filtrar solo inadmitidos y contar causales
+    df_inad = df[df['Estado'].str.lower() != 'admitido']
+    top_causales = df_inad['Causal_de_inadmision'].value_counts().head(10).reset_index()
+    top_causales.columns = ['Causal', 'Cantidad']
+    
+    # Gráfico de barras horizontales con Plotly (Corregido)
+    fig = px.bar(
+        top_causales, 
+        x='Cantidad', 
+        y='Causal', 
+        orientation='h',
+        text='Cantidad',
+        color_discrete_sequence=['#DC3545']
+    )
+    fig.update_layout(
+        yaxis={'categoryorder': 'total ascending', 'title': ''},
+        xaxis={'title': 'Número de Aspirantes'},
+        margin=dict(l=0, r=20, t=20, b=20),
+        height=450
+    )
+    st.plotly_chart(fig, use_container_width=True)
