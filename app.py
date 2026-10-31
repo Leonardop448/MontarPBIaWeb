@@ -8,12 +8,15 @@ import streamlit as st_base
 # INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
 def inyectar_metadatos_y_analytics():
-    tags_code = """
+    # URL directa de la imagen en formato RAW desde GitHub
+    url_imagen = "https://raw.githubusercontent.com/Leonardop448/MontarPBIaWeb/main/preview.png"
+    
+    tags_code = f"""
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      function gtag(){{dataLayer.push(arguments);}}
       gtag('js', new Date());
 
       gtag('config', 'G-X5CWZRDPMX');
@@ -22,7 +25,7 @@ def inyectar_metadatos_y_analytics():
     <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
     <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
     <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
-    <meta property="og:image" content="https://iningeniero.com/preview.png" />
+    <meta property="og:image" content="{url_imagen}" />
     <meta property="og:url" content="https://iningeniero.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -41,7 +44,7 @@ def inyectar_metadatos_y_analytics():
     except Exception as e:
         pass
 
-# Ejecutar la inyección antes de cargar la configuración de la página
+# Ejecutar la inyección antes de cargar la página
 inyectar_metadatos_y_analytics()
 
 st.set_page_config(
