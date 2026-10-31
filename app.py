@@ -8,7 +8,7 @@ import streamlit as st_base
 # INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
 def inyectar_metadatos_y_analytics():
-    # URL pública alojada en ImgBB
+    # URL directa de ImgBB
     imagen_url = "https://i.ibb.co/prWyxxcW/preview.png"
 
     tags_code = f"""
@@ -22,7 +22,7 @@ def inyectar_metadatos_y_analytics():
       gtag('config', 'G-X5CWZRDPMX');
     </script>
 
-    <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
+    <!-- Metaetiquetas Open Graph -->
     <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
     <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
     <meta property="og:image" content="{imagen_url}" />
@@ -38,19 +38,18 @@ def inyectar_metadatos_y_analytics():
         with open(index_path, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        # Inyectar solo si no están las metaetiquetas actualizadas
-        if "prWyxxcW" not in html_content:
+        # Si ya se inyectó algo anteriormente, limpiar etiquetas previas incompletas
+        if "og:image" not in html_content:
             new_html = html_content.replace("<head>", f"<head>{tags_code}")
             with open(index_path, "w", encoding="utf-8") as f:
                 f.write(new_html)
     except Exception:
         pass
 
-# Ejecutar la inyección antes de cargar la página
 inyectar_metadatos_y_analytics()
 
 st.set_page_config(
-    page_title="Consulta de Aspirantes - Procuraduría",
+    page_title="Consulta de Aspirantes - Convocatoria Procuraduría",
     page_icon="⚖️",
     layout="wide"
 )
