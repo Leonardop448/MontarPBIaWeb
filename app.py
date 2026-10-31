@@ -5,10 +5,10 @@ import os
 import streamlit as st_base
 
 # ---------------------------------------------------------
-# INYECCIÓN AUTOMÁTICA EN EL <HEAD> DE STREAMLIT
+# INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
-def inyectar_google_analytics():
-    gtag_code = """
+def inyectar_metadatos_y_analytics():
+    tags_code = """
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
     <script>
@@ -18,6 +18,14 @@ def inyectar_google_analytics():
 
       gtag('config', 'G-X5CWZRDPMX');
     </script>
+
+    <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
+    <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
+    <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
+    <meta property="og:image" content="https://iningeniero.com/preview.png" />
+    <meta property="og:url" content="https://iningeniero.com/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     """
     try:
         # Localizar el archivo index.html nativo de Streamlit
@@ -25,16 +33,16 @@ def inyectar_google_analytics():
         with open(index_path, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        # Insertarlo en el <head> solo si no se ha inyectado aún
-        if "G-X5CWZRDPMX" not in html_content:
-            new_html = html_content.replace("<head>", f"<head>{gtag_code}")
+        # Insertar solo si no se ha inyectado previamente
+        if "og:title" not in html_content:
+            new_html = html_content.replace("<head>", f"<head>{tags_code}")
             with open(index_path, "w", encoding="utf-8") as f:
                 f.write(new_html)
     except Exception as e:
         pass
 
 # Ejecutar la inyección antes de cargar la configuración de la página
-inyectar_google_analytics()
+inyectar_metadatos_y_analytics()
 
 st.set_page_config(
     page_title="Consulta de Aspirantes - Procuraduría",
