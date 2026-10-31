@@ -33,7 +33,7 @@ def inyectar_metadatos_y_analytics():
     <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
     <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
     <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
-    <meta property="og:image" content="{image_data_uri}" />
+    <meta property="og:image" content="https://tu-dominio.com/app/static/preview.png" />
     <meta property="og:url" content="https://iningeniero.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
