@@ -18,6 +18,39 @@ st.markdown("""
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     
+    /* Banner institucional amarillo */
+    .header-banner {
+        background-color: #FFDC00; /* Amarillo institucional */
+        padding: 30px 40px;
+        border-radius: 4px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #0F172A;
+    }
+    .header-title {
+        font-size: 32px;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1.2;
+        color: #0B192C;
+    }
+    .header-subtitle {
+        font-size: 18px;
+        margin-top: 8px;
+        margin-bottom: 0;
+        color: #1E293B;
+        font-weight: 500;
+    }
+    .header-logo {
+        font-weight: bold;
+        text-align: right;
+        font-size: 16px;
+        letter-spacing: 1px;
+        color: #002B49;
+    }
+    
     /* Formato para las tarjetas de Estado */
     .card-admitido {
         background-color: #28A745;
@@ -67,6 +100,24 @@ try:
 except FileNotFoundError:
     st.error("No se encontró el archivo 'resultado_procuraduria_perfecto.csv'. Verifica que esté en la misma carpeta que app.py.")
     st.stop()
+
+
+# ---------------------------------------------------------
+# ENCABEZADO PRINCIPAL (BANNER AMARILLO)
+# ---------------------------------------------------------
+st.markdown("""
+    <div class="header-banner">
+        <div>
+            <h1 class="header-title">Concurso de Méritos 2026 – Convocatorias abiertas</h1>
+            <p class="header-subtitle">Consulta las convocatorias disponibles y verifica el cumplimiento de los requisitos</p>
+        </div>
+        <div class="header-logo">
+            <span style="font-size: 20px; font-weight: 900;">PROCURADURÍA</span><br/>
+            <span style="font-size: 13px; font-weight: 700;">GENERAL DE LA NACIÓN</span><br/>
+            <small style="font-size: 10px; font-weight: 600; letter-spacing: 2px;">COLOMBIA</small>
+        </div>
+    </div>
+""", unsafe_allow_html=True)    
 
 # ---------------------------------------------------------
 # PESTAÑAS DEL DASHBOARD
