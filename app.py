@@ -1,15 +1,36 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import streamlit.components.v1 as components # <--- Agregar este import
 
 # ---------------------------------------------------------
 # CONFIGURACIÓN DE PÁGINA Y ESTILOS CSS
 # ---------------------------------------------------------
+# Configuración de la página
 st.set_page_config(
     page_title="Consulta de Aspirantes - Procuraduría",
     page_icon="⚖️",
     layout="wide"
 )
+
+# ---------------------------------------------------------
+# INYECCIÓN DE GOOGLE ANALYTICS (GTAG)
+# ---------------------------------------------------------
+gtag_code = """
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X5CWZRDPMX');
+</script>
+"""
+
+# Inyectar script en la página (height=0 para que no ocupe espacio visual)
+components.html(gtag_code, height=0)
+
 
 # Estilos personalizados para emular tarjetas limpias y profesionales
 st.markdown("""
