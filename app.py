@@ -2,16 +2,23 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import os
+import base64
 import streamlit as st_base
-import shutil
 
 # ---------------------------------------------------------
 # INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
 def inyectar_metadatos_y_analytics():
-    # URL de la imagen servida desde tu propio dominio
-    url_imagen = "https://iningeniero.com/app/static/preview.png"
-    
+    # Convertir preview.png a Data URI (Base64) para evitar fallos de URL
+    image_data_uri = ""
+    if os.path.exists("preview.png"):
+        with open("preview.png", "rb") as img_file:
+            b64_string = base64.b64encode(img_file.read()).decode('utf-8')
+            image_data_uri = f"data:image/png;base64,{b64_string}"
+    else:
+        # Fallback a URL alternativa si no existe el archivo local
+        image_data_uri = "https://raw.githubusercontent.com/Leonardop448/MontarPBIaWeb/main/preview.png"
+
     tags_code = f"""
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
@@ -26,36 +33,20 @@ def inyectar_metadatos_y_analytics():
     <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
     <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
     <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
-    <meta property="og:image" content="{url_imagen}" />
+    <meta property="og:image" content="{image_data_uri}" />
     <meta property="og:url" content="https://iningeniero.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     """
     try:
-        # 1. Copiar la imagen local a la carpeta estática nativa de Streamlit
-        static_dir = os.path.join(os.path.dirname(st_base.__file__), "static")
-        dest_image_path = os.path.join(static_dir, "preview.png")
-        
-        if os.path.exists("preview.png") and not os.path.exists(dest_image_path):
-            shutil.copy("preview.png", dest_image_path)
-
-        # 2. Inyectar metadatos en index.html
-        index_path = os.path.join(static_dir, "index.html")
+        index_path = os.path.join(os.path.dirname(st_base.__file__), "static", "index.html")
         with open(index_path, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        # Reemplazar si no se ha inyectado aún o si tenía la URL vieja de github
-        if "raw.githubusercontent.com" in html_content:
-            html_content = html_content.replace(
-                "https://raw.githubusercontent.com/Leonardop448/MontarPBIaWeb/main/preview.png", 
-                url_imagen
-            )
-            with open(index_path, "w", encoding="utf-8") as f:
-                f.write(html_content)
-        elif "og:title" not in html_content:
-            new_html = html_content.replace("<head>", f"<head>{tags_code}")
-            with open(index_path, "w", encoding="utf-8") as f:
-                f.write(new_html)
+        # Reemplazar index.html con las nuevas etiquetas actualizadas
+        new_html = html_content.replace("<head>", f"<head>{tags_code}")
+        with open(index_path, "w", encoding="utf-8") as f:
+            f.write(new_html)
     except Exception:
         pass
 
