@@ -201,12 +201,54 @@ with tab2:
     pct_admitidos = (total_admitidos / total_inscritos * 100) if total_inscritos > 0 else 0
     pct_inadmitidos = (total_inadmitidos / total_inscritos * 100) if total_inscritos > 0 else 0
 
-    m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("Total Inscritos", f"{total_inscritos:,}".replace(",", "."))
-    m2.metric("Total Admitidos", f"{total_admitidos:,}".replace(",", "."))
-    m3.metric("No Admitidos", f"{total_inadmitidos:,}".replace(",", "."))
-    m4.metric("% Admitidos", f"{pct_admitidos:.2f}%")
-    m5.metric("% No Admitidos", f"{pct_inadmitidos:.2f}%")
+    # Formatear números con punto de mil
+    val_inscritos = f"{total_inscritos:,}".replace(",", ".")
+    val_admitidos = f"{total_admitidos:,}".replace(",", ".")
+    val_inadmitidos = f"{total_inadmitidos:,}".replace(",", ".")
+    val_pct_adm = f"{pct_admitidos:.2f} %".replace(".", ",")
+    val_pct_inadm = f"{pct_inadmitidos:.2f} %".replace(".", ",")
+
+    # CSS Estilizado para tarjetas tipo Power BI
+    css_cards = """
+    <style>
+    .card-box {
+        border-radius: 6px;
+        padding: 15px 10px;
+        text-align: center;
+        margin: 4px;
+        font-family: sans-serif;
+    }
+    .card-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: #111;
+        margin-bottom: 8px;
+    }
+    .card-val {
+        font-size: 22px;
+        font-weight: bold;
+        color: #111;
+    }
+    .bg-verde-principal { background-color: #5DF19B; }
+    .bg-verde-suave { background-color: #B5EAD7; }
+    .bg-rojo-suave { background-color: #F79494; }
+    </style>
+    """
+    st.markdown(css_cards, unsafe_allow_html=True)
+
+    # Renderizar tarjetas en 5 columnas
+    c1, c2, c3, c4, c5 = st.columns(5)
+    
+    with c1:
+        st.markdown(f'<div class="card-box bg-verde-principal"><div class="card-title">Total Inscritos</div><div class="card-val">{val_inscritos}</div></div>', unsafe_allow_html=True)
+    with c2:
+        st.markdown(f'<div class="card-box bg-verde-suave"><div class="card-title">Total Admitidos</div><div class="card-val">{val_admitidos}</div></div>', unsafe_allow_html=True)
+    with c3:
+        st.markdown(f'<div class="card-box bg-rojo-suave"><div class="card-title">No Admitidos</div><div class="card-val">{val_inadmitidos}</div></div>', unsafe_allow_html=True)
+    with c4:
+        st.markdown(f'<div class="card-box bg-verde-suave"><div class="card-title">Admitido</div><div class="card-val">{val_pct_adm}</div></div>', unsafe_allow_html=True)
+    with c5:
+        st.markdown(f'<div class="card-box bg-rojo-suave"><div class="card-title">No admitido</div><div class="card-val">{val_pct_inadm}</div></div>', unsafe_allow_html=True)
 
 # =========================================================
 # PESTAÑA 3: INFORME GLOBAL Y TOP 10 CAUSALES
