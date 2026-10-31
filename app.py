@@ -506,7 +506,7 @@ with tab3:
         x1, x2, x3 = st.columns(3)
         x1.markdown(kpi("Aspirantes por vacante (global)", fmt_dec(asp_global), "bg-amarillo-suave",
                         f"{fmt_int(con_info['inscritos'].sum())} inscritos / {fmt_int(con_info['numero_cargos'].sum())} cargos"), unsafe_allow_html=True)
-        x2.markdown(kpi("Convocatorias con detalle", f"{fmt_int(len(con_info))} de {fmt_int(len(resumen))}", "bg-azul-suave"), unsafe_allow_html=True)
+        x2.markdown(kpi("Convocatorias Analizadas", f"{fmt_int(len(con_info))} de {fmt_int(len(resumen))}", "bg-azul-suave"), unsafe_allow_html=True)
         x3.markdown(kpi("Recaudo total estimado", fmt_money(recaudo_total), "bg-amarillo-suave"), unsafe_allow_html=True)
 
         col_rank, col_donut = st.columns(2)
