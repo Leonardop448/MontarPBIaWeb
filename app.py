@@ -351,7 +351,7 @@ with tab2:
         d1.markdown(kpi("Vacante para", f"{fila['vacante_para']}", "bg-azul-suave", f"{fila['grado'] if pd.notna(fila['grado']) else ''}"), unsafe_allow_html=True)
         d2.markdown(kpi("Cargos disponibles", fmt_int(fila['numero_cargos']), "bg-azul-suave"), unsafe_allow_html=True)
         d3.markdown(kpi("Asignación básica mensual", fmt_money(fila['asignacion_basica']), "bg-azul-suave"), unsafe_allow_html=True)
-        d4.markdown(kpi("Costo de inscripción", fmt_money(fila['costo_inscripcion']), "bg-azul-suave"), unsafe_allow_html=True)
+        
         extra = [x for x in [
             f"Nivel: {fila['nivel']}" if pd.notna(fila['nivel']) else "",
             f"Resolución {fila['resolucion']}" if pd.notna(fila['resolucion']) else "",
