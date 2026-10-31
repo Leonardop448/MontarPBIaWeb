@@ -347,7 +347,7 @@ with tab2:
     # --- Tarjetas con el detalle de la vacante (arriba de los métricos) ---
     st.markdown("### 📋 Detalle de la Vacante")
     if tiene_info:
-        d1, d2, d3, d4 = st.columns(4)
+        d1, d2, d3 = st.columns(3)
         d1.markdown(kpi("Vacante para", f"{fila['vacante_para']}", "bg-azul-suave", f"{fila['grado'] if pd.notna(fila['grado']) else ''}"), unsafe_allow_html=True)
         d2.markdown(kpi("Cargos disponibles", fmt_int(fila['numero_cargos']), "bg-azul-suave"), unsafe_allow_html=True)
         d3.markdown(kpi("Asignación básica mensual", fmt_money(fila['asignacion_basica']), "bg-azul-suave"), unsafe_allow_html=True)
