@@ -1,36 +1,48 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import streamlit.components.v1 as components # <--- Agregar este import
+import os
+import streamlit as st_base
 
 # ---------------------------------------------------------
-# CONFIGURACIÓN DE PÁGINA Y ESTILOS CSS
+# INYECCIÓN AUTOMÁTICA EN EL <HEAD> DE STREAMLIT
 # ---------------------------------------------------------
-# Configuración de la página
+def inyectar_google_analytics():
+    gtag_code = """
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-X5CWZRDPMX');
+    </script>
+    """
+    try:
+        # Localizar el archivo index.html nativo de Streamlit
+        index_path = os.path.join(os.path.dirname(st_base.__file__), "static", "index.html")
+        with open(index_path, "r", encoding="utf-8") as f:
+            html_content = f.read()
+
+        # Insertarlo en el <head> solo si no se ha inyectado aún
+        if "G-X5CWZRDPMX" not in html_content:
+            new_html = html_content.replace("<head>", f"<head>{gtag_code}")
+            with open(index_path, "w", encoding="utf-8") as f:
+                f.write(new_html)
+    except Exception as e:
+        pass
+
+# Ejecutar la inyección antes de cargar la configuración de la página
+inyectar_google_analytics()
+
 st.set_page_config(
     page_title="Consulta de Aspirantes - Procuraduría",
     page_icon="⚖️",
     layout="wide"
 )
 
-# ---------------------------------------------------------
-# INYECCIÓN DE GOOGLE ANALYTICS (GTAG)
-# ---------------------------------------------------------
-gtag_code = """
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-X5CWZRDPMX');
-</script>
-"""
-
-# Inyectar script en la página (height=0 para que no ocupe espacio visual)
-components.html(gtag_code, height=0)
-
+# Elimina cualquier llamada previa a `components.html(gtag_code)`
 
 # Estilos personalizados para emular tarjetas limpias y profesionales
 st.markdown("""
