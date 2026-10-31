@@ -263,12 +263,54 @@ with tab3:
     g_pct_adm = (g_admitidos / g_total * 100) if g_total > 0 else 0
     g_pct_inadm = (g_inadmitidos / g_total * 100) if g_total > 0 else 0
 
+    # Formatear números con punto de mil y comas para porcentajes
+    val_g_total = f"{g_total:,}".replace(",", ".")
+    val_g_admitidos = f"{g_admitidos:,}".replace(",", ".")
+    val_g_inadmitidos = f"{g_inadmitidos:,}".replace(",", ".")
+    val_g_pct_adm = f"{g_pct_adm:.2f} %".replace(".", ",")
+    val_g_pct_inadm = f"{g_pct_inadm:.2f} %".replace(".", ",")
+
+    # CSS Estilizado para tarjetas tipo Power BI
+    css_cards_global = """
+    <style>
+    .card-box-global {
+        border-radius: 6px;
+        padding: 15px 10px;
+        text-align: center;
+        margin: 4px;
+        font-family: sans-serif;
+    }
+    .card-title-global {
+        font-size: 14px;
+        font-weight: 500;
+        color: #111;
+        margin-bottom: 8px;
+    }
+    .card-val-global {
+        font-size: 22px;
+        font-weight: bold;
+        color: #111;
+    }
+    .bg-verde-principal { background-color: #5DF19B; }
+    .bg-verde-suave { background-color: #B5EAD7; }
+    .bg-rojo-suave { background-color: #F79494; }
+    </style>
+    """
+    st.markdown(css_cards_global, unsafe_allow_html=True)
+
+    # Renderizar tarjetas globales en 5 columnas
     g1, g2, g3, g4, g5 = st.columns(5)
-    g1.metric("Total Inscritos Global", f"{g_total:,}".replace(",", "."))
-    g2.metric("Total Admitidos", f"{g_admitidos:,}".replace(",", "."))
-    g3.metric("Total No Admitidos", f"{g_inadmitidos:,}".replace(",", "."))
-    g4.metric("% Admitidos", f"{g_pct_adm:.2f}%")
-    g5.metric("% No Admitidos", f"{g_pct_inadm:.2f}%")
+    
+    with g1:
+        st.markdown(f'<div class="card-box-global bg-verde-principal"><div class="card-title-global">Total Inscritos Global</div><div class="card-val-global">{val_g_total}</div></div>', unsafe_allow_html=True)
+    with g2:
+        st.markdown(f'<div class="card-box-global bg-verde-suave"><div class="card-title-global">Total Admitidos</div><div class="card-val-global">{val_g_admitidos}</div></div>', unsafe_allow_html=True)
+    with g3:
+        st.markdown(f'<div class="card-box-global bg-rojo-suave"><div class="card-title-global">No Admitidos</div><div class="card-val-global">{val_g_inadmitidos}</div></div>', unsafe_allow_html=True)
+    with g4:
+        st.markdown(f'<div class="card-box-global bg-verde-suave"><div class="card-title-global">Admitido</div><div class="card-val-global">{val_g_pct_adm}</div></div>', unsafe_allow_html=True)
+    with g5:
+        st.markdown(f'<div class="card-box-global bg-rojo-suave"><div class="card-title-global">No admitido</div><div class="card-val-global">{val_g_pct_inadm}</div></div>', unsafe_allow_html=True)
     
     st.markdown("---")
     st.markdown("### Top 10 Causales de Inadmisión Global")
@@ -278,7 +320,7 @@ with tab3:
     top_causales = df_inad['Causal_de_inadmision'].value_counts().head(10).reset_index()
     top_causales.columns = ['Causal', 'Cantidad']
     
-    # Gráfico de barras horizontales con Plotly (Corregido)
+    # Gráfico de barras horizontales con Plotly
     fig = px.bar(
         top_causales, 
         x='Cantidad', 
