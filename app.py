@@ -8,6 +8,9 @@ import streamlit as st_base
 # INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
 def inyectar_metadatos_y_analytics():
+    # URL pública alojada en ImgBB
+    imagen_url = "https://i.ibb.co/prWyxxcW/preview.png"
+
     tags_code = f"""
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5CWZRDPMX"></script>
@@ -22,7 +25,7 @@ def inyectar_metadatos_y_analytics():
     <!-- Metaetiquetas Open Graph / Vista previa en redes sociales -->
     <meta property="og:title" content="Consulta de Aspirantes - Convocatoria Procuraduría" />
     <meta property="og:description" content="Consulta el estado de tu registro, causales de inadmisión e informes estadísticos por convocatoria." />
-    <meta property="og:image" content="https://uningeniero.com/app/static/preview.png" />
+    <meta property="og:image" content="{imagen_url}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
@@ -35,10 +38,11 @@ def inyectar_metadatos_y_analytics():
         with open(index_path, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        # Reemplazar index.html con las nuevas etiquetas actualizadas
-        new_html = html_content.replace("<head>", f"<head>{tags_code}")
-        with open(index_path, "w", encoding="utf-8") as f:
-            f.write(new_html)
+        # Inyectar solo si no están las metaetiquetas actualizadas
+        if "prWyxxcW" not in html_content:
+            new_html = html_content.replace("<head>", f"<head>{tags_code}")
+            with open(index_path, "w", encoding="utf-8") as f:
+                f.write(new_html)
     except Exception:
         pass
 
@@ -50,7 +54,6 @@ st.set_page_config(
     page_icon="⚖️",
     layout="wide"
 )
-
 
 
 # Estilos personalizados para emular tarjetas limpias y profesionales
