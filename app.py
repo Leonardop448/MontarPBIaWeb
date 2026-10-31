@@ -3,13 +3,14 @@ import pandas as pd
 import plotly.express as px
 import os
 import streamlit as st_base
+import shutil
 
 # ---------------------------------------------------------
 # INYECCIÓN AUTOMÁTICA DE METADATOS Y GOOGLE ANALYTICS EN STREAMLIT
 # ---------------------------------------------------------
 def inyectar_metadatos_y_analytics():
-    # URL directa de la imagen en formato RAW desde GitHub
-    url_imagen = "https://raw.githubusercontent.com/Leonardop448/MontarPBIaWeb/main/preview.png"
+    # URL de la imagen servida desde tu propio dominio
+    url_imagen = "https://iningeniero.com/app/static/preview.png"
     
     tags_code = f"""
     <!-- Google tag (gtag.js) -->
@@ -31,17 +32,31 @@ def inyectar_metadatos_y_analytics():
     <meta name="twitter:card" content="summary_large_image" />
     """
     try:
-        # Localizar el archivo index.html nativo de Streamlit
-        index_path = os.path.join(os.path.dirname(st_base.__file__), "static", "index.html")
+        # 1. Copiar la imagen local a la carpeta estática nativa de Streamlit
+        static_dir = os.path.join(os.path.dirname(st_base.__file__), "static")
+        dest_image_path = os.path.join(static_dir, "preview.png")
+        
+        if os.path.exists("preview.png") and not os.path.exists(dest_image_path):
+            shutil.copy("preview.png", dest_image_path)
+
+        # 2. Inyectar metadatos en index.html
+        index_path = os.path.join(static_dir, "index.html")
         with open(index_path, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        # Insertar solo si no se ha inyectado previamente
-        if "og:title" not in html_content:
+        # Reemplazar si no se ha inyectado aún o si tenía la URL vieja de github
+        if "raw.githubusercontent.com" in html_content:
+            html_content = html_content.replace(
+                "https://raw.githubusercontent.com/Leonardop448/MontarPBIaWeb/main/preview.png", 
+                url_imagen
+            )
+            with open(index_path, "w", encoding="utf-8") as f:
+                f.write(html_content)
+        elif "og:title" not in html_content:
             new_html = html_content.replace("<head>", f"<head>{tags_code}")
             with open(index_path, "w", encoding="utf-8") as f:
                 f.write(new_html)
-    except Exception as e:
+    except Exception:
         pass
 
 # Ejecutar la inyección antes de cargar la página
